@@ -163,7 +163,7 @@ const envSchema = z.object({
       return [...new Set(times)].sort();
     }),
   SR_NOTIFY_GRACE_MINUTES: z.coerce.number().int().min(0).max(1_440).default(60),
-  SR_CARDS_PER_NOTE: z.coerce.number().int().min(1).max(10).default(5),
+  SR_CARDS_PER_NOTE: z.coerce.number().int().min(1).max(10).default(10),
   SR_MAX_REVIEWS_PER_DAY: z.coerce.number().int().min(1).max(500).default(40),
   SR_MAX_DUE_PER_SESSION: z.coerce.number().int().min(1).max(100).default(20),
   SR_LEECH_THRESHOLD: z.coerce.number().int().min(1).max(50).default(6),

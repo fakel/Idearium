@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import matter from 'gray-matter';
+import { analyzeNote, planStudy } from '../lib/note-analysis.js';
 import { slugify } from '../lib/text.js';
 import { assertInsideVault } from '../lib/vault-path.js';
 import { uniquePath } from '../lib/unique-path.js';
@@ -280,33 +281,28 @@ export class MemorizeService {
   }
 
   private async runSingle(note: NoteContext): Promise<MemorizeResult> {
-    const completion = await this.llm.completeText({
-      messages: [
-        {
-          role: 'system',
-          content: [
-            'Eres un experto en mnemotecnia y el método de loci (palacio de la memoria).',
-            'Crea un palacio mínimo, directo y fácil de recorrer para esta nota.',
-            'Devuelve SOLO la historia, en español, sin títulos, secciones ni listas de imágenes.',
-            'Formato: 4 a 6 escenas numeradas. Cada escena debe tener un lugar concreto, la idea esencial que se guarda allí y una imagen absurda que la fije; máximo 2 frases por escena.',
-            'No repitas ni resumas la nota completa: destila solo lo que hay que recordar.',
-            'No inventes datos que no estén en la nota.',
-          ].join('\n'),
-        },
-        {
-          role: 'user',
-          content: `Nota: ${note.title}\n\n${note.content}`,
-        },
-      ],
-      inputChars: note.content.length,
-      temperature: 0.4,
-    });
-
-    const story = compactPalaceStory(completion.value);
-    if (!story) throw new Error('El modelo no devolvió una historia para el palacio. Inténtalo de nuevo.');
-
+    const analysis = analyzeNote(note.content);
+    const plan = analysis.plan;
+    // Nota muy extensa con ideas extraídas: un palacio por grupo de ideas.
+    if (plan.palaceParts > 1 && analysis.ideas) {
+      const groups = chunk(analysis.ideas, Math.ceil(analysis.ideas.length / plan.palaceParts));
+      let firstTarget = '';
+      let firstTitle = '';
+      for (let i = 0; i < groups.length; i += 1) {
+        const story = await this.palaceStory(note.title, groups[i]!, plan.scenes, analysis.ideaCount, `Ideas de esta parte:\n${groups[i]!.map((x) => `- ${x}`).join('\n')}\n\nNota completa (contexto):\n${note.content}`);
+        const title = `Palacio — ${note.title} (parte ${i + 1}/${groups.length})`;
+        const target = await this.writePalaceNote(title, story, [note], note.truncated, new Date(), analysis.ideaCount);
+        await this.addPalaceLink(note.path, target, title);
+        if (i === 0) {
+          firstTarget = target;
+          firstTitle = title;
+        }
+      }
+      return { path: firstTarget, title: firstTitle, created: true, combined: false, noteCount: 1, notes: [note.title] };
+    }
+    const story = await this.palaceStory(note.title, analysis.ideas ?? [], plan.scenes, analysis.ideaCount, note.content);
     const title = `Palacio — ${note.title}`;
-    const target = await this.writePalaceNote(title, story, [note], note.truncated, new Date());
+    const target = await this.writePalaceNote(title, story, [note], note.truncated, new Date(), analysis.ideaCount);
     await this.addPalaceLink(note.path, target, title);
 
     return {
@@ -319,11 +315,45 @@ export class MemorizeService {
     };
   }
 
+  private async palaceStory(
+    title: string,
+    _ideas: string[],
+    scenes: number,
+    ideaCount: number,
+    userContent: string,
+  ): Promise<string> {
+    const completion = await this.llm.completeText({
+      messages: [
+        {
+          role: 'system',
+          content: [
+            'Eres un experto en mnemotecnia y el método de loci (palacio de la memoria).',
+            'Crea un palacio mínimo, directo y fácil de recorrer para esta nota.',
+            'Devuelve SOLO la historia, en español, sin títulos, secciones ni listas de imágenes.',
+            `Formato: exactamente ${scenes} escenas numeradas (la nota tiene ${ideaCount} ideas: una idea por escena; si hay más ideas que escenas, agrupa las afines). Cada escena debe tener un lugar concreto, la idea esencial que se guarda allí y una imagen absurda que la fije; máximo 2 frases por escena.`,
+            'No repitas ni resumas la nota completa: destila solo lo que hay que recordar.',
+            'No inventes datos que no estén en la nota.',
+          ].join('\n'),
+        },
+        {
+          role: 'user',
+          content: `Nota: ${title}\n\n${userContent}`,
+        },
+      ],
+      inputChars: userContent.length,
+      temperature: 0.4,
+    });
+    const story = compactPalaceStory(completion.value, analyzeNote(userContent).plan.maxChars);
+    if (!story) throw new Error('El modelo no devolvió una historia para el palacio. Inténtalo de nuevo.');
+    return story;
+  }
+
   private async runCombined(selection: NoteSelection, contexts: NoteContext[]): Promise<MemorizeResult> {
     const label = selectionLabel(selection).slice(0, 120);
     const title = `Palacio — ${label}`;
     const now = new Date();
     const truncated = contexts.some((context) => context.truncated);
+    const studyPlan = planStudy(contexts.map((context) => analyzeNote(context.content)));
 
     const completion = await this.llm.completeText({
       messages: [
@@ -333,7 +363,7 @@ export class MemorizeService {
             'Eres un experto en mnemotecnia y el método de loci (palacio de la memoria).',
             'Crea UN único recorrido mínimo para recordar varias notas relacionadas.',
             'Devuelve SOLO la historia, en español, sin títulos, secciones ni listas de imágenes.',
-            'Formato: 5 a 7 escenas numeradas. Cada escena debe tener un lugar concreto, la idea esencial y una imagen absurda que la fije; máximo 2 frases por escena.',
+            `Formato: ${Math.max(5, studyPlan.scenes)} escenas numeradas para ${studyPlan.totalIdeas} ideas en total. Cada escena debe tener un lugar concreto, la idea esencial y una imagen absurda que la fije; máximo 2 frases por escena.`,
             'Puedes citar [[Título]] al final de una escena, pero no repitas el contenido de las notas ni copies párrafos.',
             'Integra las ideas en un solo recorrido; no hagas un palacio separado por nota.',
             'No inventes datos que no estén en las notas. Si falta información, dilo en una sola frase.',
@@ -359,10 +389,10 @@ export class MemorizeService {
       temperature: 0.4,
     });
 
-    const story = compactPalaceStory(completion.value);
+    const story = compactPalaceStory(completion.value, studyPlan.maxChars);
     if (!story) throw new Error('El modelo no devolvió una historia para el palacio. Inténtalo de nuevo.');
 
-    const target = await this.writePalaceNote(title, story, contexts, truncated, now);
+    const target = await this.writePalaceNote(title, story, contexts, truncated, now, studyPlan.totalIdeas);
     await Promise.all(contexts.map((context) => this.addPalaceLink(context.path, target, title)));
 
     return {
@@ -381,6 +411,7 @@ export class MemorizeService {
     contexts: NoteContext[],
     truncated: boolean,
     now: Date,
+    ideaCount?: number,
   ): Promise<string> {
     await mkdir(this.palacesDir, { recursive: true });
     const day = now.toISOString().slice(0, 10);
@@ -398,6 +429,7 @@ export class MemorizeService {
       created: now.toISOString(),
       updated: now.toISOString(),
       source_notes: contexts.map((context) => context.title),
+      ...(ideaCount !== undefined ? { idea_count: ideaCount } : {}),
     };
     const body = [
       `# ${title}`,
@@ -688,6 +720,12 @@ function selectionLabel(selection: NoteSelection): string {
   const titles = selection.notes.map((note) => note.title);
   if (titles.length <= 3) return titles.join(', ');
   return `${titles.slice(0, 3).join(', ')} y ${titles.length - 3} más`;
+}
+
+function chunk<T>(items: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += Math.max(1, size)) out.push(items.slice(i, i + Math.max(1, size)));
+  return out;
 }
 
 /** Recorta el palacio a una historia breve: sin encabezados ni volcado de la nota. */

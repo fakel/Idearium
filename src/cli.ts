@@ -113,6 +113,10 @@ async function main(): Promise<void> {
         break;
       }
       case 'reindex': {
+        const ideas = await runtime.ideasBackfill.scanAll();
+        console.log(
+          `Ideas clave: ${ideas.generated} generadas · ${ideas.skipped} sin cambios · ${ideas.failed.length} fallidas`,
+        );
         const result = await runtime.indexer.reindexAll();
         console.log(
           `Indexadas: ${result.indexed} · sin cambios: ${result.skipped} · eliminadas: ${result.removed} · fallidas: ${result.failed}`,

@@ -629,7 +629,7 @@ audio_file: /…/data/audio/2026-11-05/….ogg
 | `SR_TIMEZONE` | `America/Lima` | Zona IANA para fechas y avisos |
 | `SR_NOTIFY_TIMES` | `08:30,20:30` | Horas locales de aviso, separadas por comas |
 | `SR_NOTIFY_GRACE_MINUTES` | `60` | Ventana para enviar un aviso atrasado |
-| `SR_CARDS_PER_NOTE` | `5` | Tarjetas propuestas por nota |
+| `SR_CARDS_PER_NOTE` | `10` | Tope de tarjetas por nota (el nº real lo dimensiona el análisis de ideas) |
 | `SR_MAX_REVIEWS_PER_DAY` | `40` | Límite diario de repasos y condición para avisar |
 | `SR_MAX_DUE_PER_SESSION` | `20` | Tarjetas vencidas por sesión de `/repasar` |
 | `SR_LEECH_THRESHOLD` | `6` | Fallos para marcar una tarjeta como leech |

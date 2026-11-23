@@ -434,7 +434,18 @@ export function createBot(runtime: Runtime, log: Logger = logger): Bot {
             .map((item) => `- ${item.from} → ${item.to}`)
             .join('\n')}${numbered.renamed.length > 10 ? `\n… y ${numbered.renamed.length - 10} más` : ''}${numbered.failed.length > 0 ? `\nFallidas: ${numbered.failed.length}` : ''}\n\n`
         : '';
-    await reply(ctx, `${numberedText}Reindexando el vault… esto puede tardar.`);
+    await reply(ctx, `${numberedText}Generando secciones "## Ideas clave" que falten… esto puede tardar.`);
+    try {
+      const ideas = await runtime.ideasBackfill.scanAll();
+      await reply(
+        ctx,
+        `Ideas clave: ${ideas.generated} generadas, ${ideas.skipped} ya las tenían o no aplicaban, ${ideas.failed.length} fallidas.`,
+      );
+    } catch (error) {
+      await replyError(ctx, error);
+      return;
+    }
+    await reply(ctx, 'Reindexando el vault… esto puede tardar.');
     try {
       const result = await runtime.indexer.reindexAll();
       await reply(

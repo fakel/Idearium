@@ -7,6 +7,7 @@ import { DocumentService } from './services/document.service.js';
 import { FlashcardGeneratorService } from './services/flashcard-generator.service.js';
 import { FlashcardService } from './services/flashcard.service.js';
 import { OllamaEmbeddingService, OpenAICompatibleEmbeddingService, type Embedder } from './services/embedding.service.js';
+import { IdeasBackfillService } from './services/ideas-backfill.service.js';
 import { Indexer } from './services/indexer.service.js';
 import { createLlmRouter, type LlmRouter } from './services/llm-router.service.js';
 import { MemorizeService } from './services/memorize.service.js';
@@ -38,6 +39,7 @@ export interface Runtime {
   cluster: ClusterService;
   memorize: MemorizeService;
   quiz: QuizService;
+  ideasBackfill: IdeasBackfillService;
   flashcards: FlashcardService;
   flashcardGenerator: FlashcardGeneratorService;
   review: ReviewService;
@@ -135,6 +137,7 @@ export async function createRuntime(env: Env): Promise<Runtime> {
     selector,
   );
   const quiz = new QuizService(selector, router);
+  const ideasBackfill = new IdeasBackfillService({ vaultPath: env.OBSIDIAN_VAULT_PATH }, router, indexer);
   const flashcards = new FlashcardService(env.FLASHCARD_FILE, {
     maxReviewsPerDay: env.SR_MAX_REVIEWS_PER_DAY,
     maxCardsPerChat: 5_000,
@@ -165,6 +168,7 @@ export async function createRuntime(env: Env): Promise<Runtime> {
     cluster,
     memorize,
     quiz,
+    ideasBackfill,
     flashcards,
     flashcardGenerator,
     review,

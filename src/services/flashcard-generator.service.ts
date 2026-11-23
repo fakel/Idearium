@@ -1,3 +1,4 @@
+import { analyzeNote } from '../lib/note-analysis.js';
 import { truncate } from '../lib/text.js';
 import type { NoteContext } from './note-selector.service.js';
 
@@ -91,14 +92,16 @@ export class FlashcardGeneratorService {
     private readonly llm: FlashcardGeneratorLlm,
     options: FlashcardGeneratorOptions = {},
   ) {
-    this.cardsPerNote = Math.max(1, Math.min(10, options.cardsPerNote ?? 5));
+    this.cardsPerNote = Math.max(1, Math.min(10, options.cardsPerNote ?? 10));
   }
 
   async generate(note: NoteContext): Promise<GeneratedCard[]> {
-    const first = validateCards(await this.ask(note, this.cardsPerNote), note);
-    if (first.length >= this.cardsPerNote) return first.slice(0, this.cardsPerNote);
+    // Dinámico: nº de tarjetas según ideas de la nota; lo configurado es tope.
+    const target = Math.min(analyzeNote(note.content).plan.cards, this.cardsPerNote);
+    const first = validateCards(await this.ask(note, target), note);
+    if (first.length >= target) return first.slice(0, target);
 
-    const missing = this.cardsPerNote - first.length;
+    const missing = target - first.length;
     const extra = validateCards(await this.ask(note, missing, first), note);
     const merged = [...first];
     const seen = new Set(first.map((card) => normalize(card.question)));
@@ -107,7 +110,7 @@ export class FlashcardGeneratorService {
       if (seen.has(key)) continue;
       seen.add(key);
       merged.push(card);
-      if (merged.length >= this.cardsPerNote) break;
+      if (merged.length >= target) break;
     }
     if (merged.length === 0) throw new Error('El LLM no devolvió tarjetas válidas para esta nota.');
     return merged;

@@ -1,3 +1,4 @@
+import { analyzeNote, planStudy } from '../lib/note-analysis.js';
 import type { NoteContext, NoteSelectorService } from './note-selector.service.js';
 
 export interface QuizQuestion {
@@ -58,9 +59,6 @@ export interface QuizFeedback {
   failed?: QuizFailedQuestion[];
 }
 
-const minimumQuestions = 3;
-const maximumQuestions = 6;
-
 export class QuizService {
   private readonly sessions = new Map<number, QuizSession>();
 
@@ -89,8 +87,10 @@ export class QuizService {
       throw new Error(`No encontré notas sobre "${selection.query}" para armar el quiz.`);
     }
 
-    const target = Math.max(minimumQuestions, Math.min(maximumQuestions, contexts.length));
-    let questions = validateQuestions(await this.generate(expression, contexts, target), contexts);
+    const analyses = contexts.map((note) => analyzeNote(note.content));
+    const studyPlan = planStudy(analyses);
+    const target = studyPlan.questions;
+    let questions = validateQuestions(await this.generate(expression, contexts, target, [], studyPlan.allocation), contexts);
 
     // Si el modelo se olvidó de alguna nota, un único reintento con la lista exacta.
     const missing = missingNotes(questions, contexts);
@@ -126,7 +126,7 @@ export class QuizService {
     this.sessions.set(chatId, session);
 
     return {
-      intro: `Quiz sobre "${selection.query}": ${session.questions.length} preguntas de ${contexts.length} nota(s). Responde con texto; /quiz stop para salir.`,
+      intro: `Quiz sobre "${selection.query}": ${session.questions.length} preguntas de ${contexts.length} nota(s) (${studyPlan.totalIdeas} ideas detectadas). Responde con texto; /quiz stop para salir.`,
       question: session.questions[0]!.question,
       notes: contexts.map((note) => note.title),
     };
@@ -213,6 +213,7 @@ export class QuizService {
     notes: NoteContext[],
     count: number,
     missing: NoteContext[] = [],
+    allocation: number[] = [],
   ): Promise<QuizQuestion[]> {
     const generated = await this.llm.completeJson({
       messages: [
@@ -223,7 +224,9 @@ export class QuizService {
             'Devuelve SOLO JSON válido con la forma:',
             '{"questions":[{"question":"...","answer":"...","source":"Título exacto de la nota"}]}',
             `Genera exactamente ${count} preguntas abiertas, claras y respondibles con el contexto.`,
-            'Reparte las preguntas entre las notas: al menos una por nota cuando el número de preguntas lo permita.',
+            allocation.length > 0
+              ? `Reparto por nota (exacto): ${notes.map((note, i) => `[[${note.title}]]: ${allocation[i] ?? 0}`).join(', ')}. Una pregunta por idea clave cuando sea posible.`
+              : 'Reparte las preguntas entre las notas: al menos una por nota cuando el número de preguntas lo permita.',
             'Si hay varias notas, incluye al menos una pregunta que relacione ideas de notas distintas.',
             'El campo source debe ser EXACTAMENTE uno de los títulos listados (sin [[ ]] ni ruta).',
             'No incluyas la respuesta dentro de la pregunta ni inventes contenido ausente.',
