@@ -175,6 +175,34 @@ describe('MemorizeService.run multi-nota', () => {
     expect(found?.story).toContain('1. Ventana');
   });
 
+  it('nota muy extensa: un palacio por grupo, cada llamada solo ve su grupo', async () => {
+    const dir = await vault();
+    const ideas = [
+      ...Array.from({ length: 10 }, (_, i) => `- grupoA-${i + 1}`),
+      ...Array.from({ length: 10 }, (_, i) => `- grupoB-${i + 1}`),
+    ].join('\n');
+    await writeFile(path.join(dir, 'grande.md'), `---\ntitle: Grande\n---\n\n# Grande\n\n## Ideas clave\n\n${ideas}\n`, 'utf8');
+
+    const calls: string[] = [];
+    const llm: TextCompleter = {
+      completeText: async (request) => {
+        calls.push(request.messages[1]?.content ?? '');
+        return { value: '1. Puerta' };
+      },
+    };
+    const memorize = new MemorizeService({ vaultPath: dir }, emptyVector, emptyEmbedder, llm);
+    const result = await memorize.run('grande.md');
+
+    expect(calls).toHaveLength(2);
+    expect(calls[0]).toContain('grupoA-1');
+    expect(calls[0]).not.toContain('grupoB');
+    expect(calls[1]).toContain('grupoB-1');
+    expect(calls[1]).not.toContain('grupoA');
+    expect(result.path).toContain('parte-1-2');
+    const palaces = await memorize.listPalaces();
+    expect(palaces).toHaveLength(2);
+  });
+
   it('borra el archivo del palacio y el enlace de la nota original', async () => {
     const dir = await vault();
     const file = path.join(dir, 'sola.md');

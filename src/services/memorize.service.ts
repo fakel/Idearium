@@ -289,7 +289,7 @@ export class MemorizeService {
       let firstTarget = '';
       let firstTitle = '';
       for (let i = 0; i < groups.length; i += 1) {
-        const story = await this.palaceStory(note.title, groups[i]!, plan.scenes, analysis.ideaCount, `Ideas de esta parte:\n${groups[i]!.map((x) => `- ${x}`).join('\n')}\n\nNota completa (contexto):\n${note.content}`);
+        const story = await this.palaceStory(note.title, groups[i]!, Math.min(plan.scenes, groups[i]!.length), groups[i]!.length, `Ideas de esta parte (cubre SOLO estas, ninguna otra):\n${groups[i]!.map((x) => `- ${x}`).join('\n')}`);
         const title = `Palacio — ${note.title} (parte ${i + 1}/${groups.length})`;
         const target = await this.writePalaceNote(title, story, [note], note.truncated, new Date(), analysis.ideaCount);
         await this.addPalaceLink(note.path, target, title);
@@ -332,6 +332,7 @@ export class MemorizeService {
             'Devuelve SOLO la historia, en español, sin títulos, secciones ni listas de imágenes.',
             `Formato: exactamente ${scenes} escenas numeradas (la nota tiene ${ideaCount} ideas: una idea por escena; si hay más ideas que escenas, agrupa las afines). Cada escena debe tener un lugar concreto, la idea esencial que se guarda allí y una imagen absurda que la fije; máximo 2 frases por escena.`,
             'No repitas ni resumas la nota completa: destila solo lo que hay que recordar.',
+            'Cubre únicamente las ideas que aparecen en el mensaje; si no está en el mensaje, no lo incluyas.',
             'No inventes datos que no estén en la nota.',
           ].join('\n'),
         },
