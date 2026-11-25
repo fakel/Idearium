@@ -4,6 +4,7 @@ import type { Runtime } from '../bootstrap.js';
 import { truncate } from '../lib/text.js';
 import type { IngestResult, PreparedIngest } from '../controllers/ingest.controller.js';
 import { PendingCaptureStore, type PendingCapture } from '../services/pending.service.js';
+import { PendingUpdateStore, type PendingUpdate } from '../services/pending-update.service.js';
 import { PendingOcrStore, type PendingOcr } from '../services/pending-ocr.service.js';
 import { PendingCardStore, type PendingCardBatch } from '../services/pending-card.service.js';
 import { AwaitingActionStore } from '../services/menu-flow.service.js';
@@ -54,6 +55,7 @@ const helpText = [
   '/notas [texto] — listar notas y su número',
   '/notas <número> — mostrar el contenido de una nota',
   '/notas rm <número|título|ruta> — borrar una nota',
+  '/update <número|título|ruta> <petición> — actualizar una nota con el LLM (te pide confirmar)',
   '/reindex — reindexar todo el vault',
   '/remoto <texto> — forzar el proveedor remoto',
   '/cluster <tema> — crear un estudio que agrupa notas',
@@ -81,6 +83,7 @@ export function createBot(runtime: Runtime, log: Logger = logger): Bot {
   const bot = new Bot(runtime.env.TELEGRAM_BOT_TOKEN);
   const pending = new PendingCaptureStore();
   const pendingOcr = new PendingOcrStore();
+  const pendingUpdates = new PendingUpdateStore();
   const pendingCards = new PendingCardStore();
   const menuFlow = new AwaitingActionStore();
   const palaceChoices = new Map<
@@ -155,17 +158,20 @@ export function createBot(runtime: Runtime, log: Logger = logger): Bot {
   });
 
   bot.command('cancelar', async (ctx) => {
+    const clearedUpdate = pendingUpdates.clear(ctx.chat?.id ?? 0);
     const clearedOcr = pendingOcr.clear(ctx.chat.id);
     const clearedCards = pendingCards.clear(ctx.chat.id);
     const clearedEdit = savedCardEdits.delete(ctx.chat.id);
     const cleared = pending.clear(ctx.chat.id);
     await reply(
       ctx,
-      clearedOcr || clearedCards || clearedEdit || cleared
+      clearedOcr || clearedCards || clearedEdit || cleared || clearedUpdate
         ? 'Captura cancelada. No se guardó la nota.'
         : 'No hay una captura pendiente.',
     );
   });
+
+  bot.command('update', (ctx) => runUpdate(ctx, ctx.match.trim()));
 
   bot.command('reindex', (ctx) => runReindex(ctx));
 
@@ -253,7 +259,7 @@ export function createBot(runtime: Runtime, log: Logger = logger): Bot {
     chatId: number,
     action: string,
   ): Promise<boolean> {
-    if (!pending.has(chatId) && !pendingOcr.has(chatId) && !pendingCards.has(chatId) && !savedCardEdits.has(chatId)) return false;
+    if (!pending.has(chatId) && !pendingOcr.has(chatId) && !pendingCards.has(chatId) && !savedCardEdits.has(chatId) && !pendingUpdates.has(chatId)) return false;
     await reply(ctx, `Tienes una captura pendiente. Termínala o usa /cancelar antes de ${action}.`);
     return true;
   }
@@ -419,6 +425,56 @@ export function createBot(runtime: Runtime, log: Logger = logger): Bot {
     } catch (error) {
       await replyError(ctx, error);
     }
+  }
+
+  async function runUpdate(ctx: Context, input: string): Promise<void> {
+    const chatId = ctx.chat?.id;
+    if (!chatId) return;
+    const [targetRaw, ...requestParts] = input.trim().split(/\s+/);
+    const target = (targetRaw ?? '').replace(/^#/, '');
+    const request = requestParts.join(' ').trim();
+    if (!target || !request) {
+      return reply(ctx, 'Uso: /update <número|título|ruta> <petición>\nEjemplo: /update 7 añade un ejemplo de alquiler');
+    }
+    if (await rejectIfQuizActive(ctx, chatId, 'actualizar una nota')) return;
+    if (await rejectIfReviewActive(ctx, chatId, 'actualizar una nota')) return;
+    if (await rejectIfCapturePending(ctx, chatId, 'actualizar una nota')) return;
+    if (pendingUpdates.has(chatId)) {
+      return reply(ctx, 'Tienes una actualización pendiente de confirmar. Usa los botones del mensaje o /cancelar.');
+    }
+    await typing(ctx);
+    try {
+      const proposal = await runtime.noteUpdate.propose(target, request);
+      const pendingUpdate = pendingUpdates.create(
+        chatId,
+        proposal.path,
+        proposal.title,
+        proposal.updated,
+        proposal.originalHash,
+      );
+      await sendUpdateConfirmation(ctx, pendingUpdate);
+    } catch (error) {
+      await replyError(ctx, error);
+    }
+  }
+
+  async function sendUpdateConfirmation(ctx: Context, pendingUpdate: PendingUpdate): Promise<void> {
+    const preview = truncate(pendingUpdate.updated, 3200);
+    const lines = [
+      `✏️ [[${pendingUpdate.title}]] — propuesta de actualización:`,
+      '',
+      preview,
+    ];
+    if (preview.length < pendingUpdate.updated.length) lines.push('', '_Vista previa recortada._');
+    lines.push('', '¿La guardo?');
+    const keyboard = new InlineKeyboard()
+      .text('✅ Guardar', 'up:ok')
+      .row()
+      .text('✏️ Corrección manual', 'up:edit')
+      .text('🤖 Ajuste con LLM', 'up:adjust')
+      .row()
+      .text('❌ Cancelar', 'up:cancel');
+    await replyKeyboard(ctx, lines.join('\n'), keyboard);
   }
 
   async function runReindex(ctx: Context): Promise<void> {
@@ -950,7 +1006,7 @@ export function createBot(runtime: Runtime, log: Logger = logger): Bot {
 
   bot.on('message:voice', async (ctx) => {
     menuFlow.clear(ctx.chat.id);
-    if (pending.has(ctx.chat.id) || pendingOcr.has(ctx.chat.id) || pendingCards.has(ctx.chat.id)) {
+    if (pending.has(ctx.chat.id) || pendingOcr.has(ctx.chat.id) || pendingCards.has(ctx.chat.id) || pendingUpdates.has(ctx.chat.id)) {
       return reply(ctx, 'Tienes una captura pendiente. Termínala o usa /cancelar.');
     }
     if (runtime.quiz.hasSession(ctx.chat.id)) {
@@ -980,7 +1036,7 @@ export function createBot(runtime: Runtime, log: Logger = logger): Bot {
     if (photo.file_size && photo.file_size > maxDocumentBytes) {
       return reply(ctx, 'La foto supera el límite de 20 MB de Telegram.');
     }
-    if (pending.has(ctx.chat.id) || pendingOcr.has(ctx.chat.id) || pendingCards.has(ctx.chat.id)) {
+    if (pending.has(ctx.chat.id) || pendingOcr.has(ctx.chat.id) || pendingCards.has(ctx.chat.id) || pendingUpdates.has(ctx.chat.id)) {
       return reply(ctx, 'Tienes una captura pendiente. Termínala o usa /cancelar.');
     }
     if (runtime.quiz.hasSession(ctx.chat.id)) {
@@ -1019,7 +1075,7 @@ export function createBot(runtime: Runtime, log: Logger = logger): Bot {
     if (document.file_size && document.file_size > maxDocumentBytes) {
       return reply(ctx, 'El documento supera el límite de 20 MB de Telegram.');
     }
-    if (pending.has(ctx.chat.id) || pendingOcr.has(ctx.chat.id) || pendingCards.has(ctx.chat.id)) {
+    if (pending.has(ctx.chat.id) || pendingOcr.has(ctx.chat.id) || pendingCards.has(ctx.chat.id) || pendingUpdates.has(ctx.chat.id)) {
       return reply(ctx, 'Tienes una captura pendiente. Termínala o usa /cancelar.');
     }
     if (runtime.quiz.hasSession(ctx.chat.id)) {
@@ -1118,6 +1174,28 @@ export function createBot(runtime: Runtime, log: Logger = logger): Bot {
         return;
       }
       await reply(ctx, 'Tienes tarjetas en vista previa. Usa los botones para guardarlas, editarlas o cancelarlas.');
+      return;
+    }
+
+    const pendingUpdate = pendingUpdates.get(ctx.chat.id);
+    if (pendingUpdate) {
+      if (pendingUpdate.stage === 'editing') {
+        const updated = pendingUpdates.updateText(ctx.chat.id, text);
+        if (updated) await sendUpdateConfirmation(ctx, updated);
+        return;
+      }
+      if (pendingUpdate.stage === 'adjusting') {
+        await typing(ctx);
+        try {
+          const revised = await runtime.noteUpdate.revise(pendingUpdate.title, pendingUpdate.updated, text);
+          const updated = pendingUpdates.updateText(ctx.chat.id, revised);
+          if (updated) await sendUpdateConfirmation(ctx, updated);
+        } catch (error) {
+          await replyError(ctx, error);
+        }
+        return;
+      }
+      await reply(ctx, 'Tienes una actualización pendiente de confirmar. Usa los botones del mensaje o /cancelar.');
       return;
     }
 
@@ -1337,6 +1415,55 @@ export function createBot(runtime: Runtime, log: Logger = logger): Bot {
         await ctx.reply(
           `✏️ Tarjeta ${index + 1}. Envía la nueva pregunta o /cancelar.\n\nActual: ${truncate(edit.question, 300)}`,
         );
+      }
+      return;
+    }
+
+    if (data.startsWith('up:')) {
+      const pendingUpdate = pendingUpdates.get(chatId);
+      if (!pendingUpdate) {
+        await ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => undefined);
+        await ctx.reply('La propuesta de actualización caducó. Vuelve a pedir /update.');
+        return;
+      }
+      if (data === 'up:cancel') {
+        pendingUpdates.clear(chatId);
+        await ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => undefined);
+        await ctx.reply('Actualización descartada. La nota no se tocó.');
+        return;
+      }
+      if (data === 'up:edit') {
+        pendingUpdates.setStage(chatId, 'editing');
+        await ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => undefined);
+        await ctx.reply('Envía el texto completo corregido de la nota. Puedes usar /cancelar para descartarla.');
+        return;
+      }
+      if (data === 'up:adjust') {
+        pendingUpdates.setStage(chatId, 'adjusting');
+        await ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => undefined);
+        await ctx.reply('Describe el ajuste que quieres (p. ej. "hazlo más breve"). Puedes usar /cancelar.');
+        return;
+      }
+      if (data !== 'up:ok') return;
+      if (pendingUpdate.stage !== 'confirm') {
+        await ctx.reply('Termina primero la corrección o el ajuste.');
+        return;
+      }
+      await typing(ctx);
+      try {
+        const applied = await runtime.noteUpdate.apply({
+          path: pendingUpdate.path,
+          relativePath: '',
+          title: pendingUpdate.title,
+          original: '',
+          updated: pendingUpdate.updated,
+          originalHash: pendingUpdate.originalHash,
+        });
+        pendingUpdates.clear(chatId);
+        await ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => undefined);
+        await ctx.reply(`✅ [[${applied.title}]] actualizada y reindexada.`);
+      } catch (error) {
+        await replyError(ctx, error);
       }
       return;
     }
@@ -1632,6 +1759,7 @@ export const telegramCommands = [
   { command: 'menu', description: 'Mostrar los botones' },
   { command: 'query', description: 'Preguntar a tus notas (RAG)' },
   { command: 'notas', description: 'Listar, leer o borrar notas' },
+  { command: 'update', description: 'Actualizar una nota con el LLM' },
   { command: 'palacio', description: 'Ver o borrar palacios' },
   { command: 'memorize', description: 'Crear un palacio de una nota' },
   { command: 'quiz', description: 'Empezar o parar un quiz' },

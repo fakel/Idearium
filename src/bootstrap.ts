@@ -11,6 +11,7 @@ import { IdeasBackfillService } from './services/ideas-backfill.service.js';
 import { Indexer } from './services/indexer.service.js';
 import { createLlmRouter, type LlmRouter } from './services/llm-router.service.js';
 import { MemorizeService } from './services/memorize.service.js';
+import { NoteUpdateService } from './services/note-update.service.js';
 import { NoteSelectorService } from './services/note-selector.service.js';
 import { OcrService } from './services/ocr.service.js';
 import { ObsidianService } from './services/obsidian.service.js';
@@ -39,6 +40,7 @@ export interface Runtime {
   cluster: ClusterService;
   memorize: MemorizeService;
   quiz: QuizService;
+  noteUpdate: NoteUpdateService;
   ideasBackfill: IdeasBackfillService;
   flashcards: FlashcardService;
   flashcardGenerator: FlashcardGeneratorService;
@@ -137,6 +139,7 @@ export async function createRuntime(env: Env): Promise<Runtime> {
     selector,
   );
   const quiz = new QuizService(selector, router);
+  const noteUpdate = new NoteUpdateService({ vaultPath: env.OBSIDIAN_VAULT_PATH }, selector, router, indexer);
   const ideasBackfill = new IdeasBackfillService({ vaultPath: env.OBSIDIAN_VAULT_PATH }, router, indexer);
   const flashcards = new FlashcardService(env.FLASHCARD_FILE, {
     maxReviewsPerDay: env.SR_MAX_REVIEWS_PER_DAY,
@@ -168,6 +171,7 @@ export async function createRuntime(env: Env): Promise<Runtime> {
     cluster,
     memorize,
     quiz,
+    noteUpdate,
     ideasBackfill,
     flashcards,
     flashcardGenerator,
