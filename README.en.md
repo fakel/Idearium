@@ -404,6 +404,7 @@ The commands in the table still work for those who prefer to type them, and Tele
 | List notes and numbers | `/notas` or `/notas presupuesto` |
 | Read a note | `/notas 7`, `/notas #0007`, or `/notas 0000` (course) |
 | Delete a note | `/notas rm 7` |
+| Update a note with the LLM (with confirmation) | `/update 7 update the price to 250000` |
 | Reindex after bulk changes | `/reindex` |
 | Force the remote provider | `/remoto <texto>` |
 | Create a study that groups notes | `/cluster hardware local` |
@@ -436,6 +437,8 @@ Each OpenRouter response carries its real consumption (`usage.cost` and tokens).
 The course notes use a four-digit prefix (`0000`–`0021`) and do not have `note_number` in the frontmatter: `/notas 0000` reads them by the file name. Those prefixes **do count** toward global numbering, so the first capture after the course will be `0022`.
 
 `/notas rm <número|título|ruta>` deletes the `.md` file, its chunks from the index, and the `index-state.json` entry. It only resolves exact matches: number, title, or path; it does not delete by topic. If the note was a source for a palace, the bot deletes the palace when no source notes remain; if others remain, it updates `source_notes`, removes the link to the deleted note, and tells you which palace was kept. Palaces can also be deleted with `/palacio rm`. It does not delete the original audio or document.
+
+`/update <número|título|ruta> <request>` updates a note with the LLM: it sends the current body plus your request and shows you the proposal before writing anything. With the buttons you can save it, correct it manually (you send the full corrected text), or ask for an LLM-assisted adjustment (you describe the change and the LLM revises the proposal). Saving preserves the frontmatter, bumps `updated`, and reindexes; if the note changed on disk in the meantime, the save is aborted so changes are not overwritten. Palaces cannot be updated with `/update`.
 
 #### Note names
 

@@ -403,6 +403,7 @@ Los comandos de la tabla siguen funcionando para quien prefiera escribirlos, y e
 | Listar notas y números | `/notas` o `/notas presupuesto` |
 | Leer una nota | `/notas 7`, `/notas #0007` o `/notas 0000` (curso) |
 | Borrar una nota | `/notas rm 7` |
+| Actualizar una nota con el LLM (con confirmación) | `/update 7 actualiza el precio a 250000` |
 | Reindexar tras cambios masivos | `/reindex` |
 | Forzar proveedor remoto | `/remoto <texto>` |
 | Crear un estudio que agrupa notas | `/cluster hardware local` |
@@ -435,6 +436,8 @@ Cada respuesta de OpenRouter trae su consumo real (`usage.cost` y tokens). Idear
 Las notas del curso usan prefijo de cuatro dígitos (`0000`–`0021`) y no tienen `note_number` en el frontmatter: `/notas 0000` las lee por el nombre del archivo. Esos prefijos **sí cuentan** para la numeración global, así que la primera captura después del curso será `0022`.
 
 `/notas rm <número|título|ruta>` borra el archivo `.md`, sus chunks del índice y la entrada de `index-state.json`. Solo resuelve coincidencias exactas: número, título o ruta; no borra por tema. Si la nota era fuente de un palacio, el bot elimina el palacio cuando ya no quedan notas fuente; si quedan otras, actualiza `source_notes`, quita el enlace a la nota borrada y te dice qué palacio se conservó. Los palacios también se pueden borrar con `/palacio rm`. No borra el audio ni el documento original.
+
+`/update <número|título|ruta> <petición>` actualiza una nota con el LLM: le pasa el cuerpo actual y tu petición, y te muestra la propuesta antes de escribir nada. Con los botones puedes guardarla, corregirla a mano (envías el texto completo) o pedir un ajuste asistido (describes el cambio y el LLM revisa la propuesta). Al guardar se conserva el frontmatter, se actualiza `updated` y se reindexa; si la nota cambió en disco mientras tanto, se aborta para no pisar cambios. Los palacios no se pueden actualizar con `/update`.
 
 #### Nombres de nota
 
