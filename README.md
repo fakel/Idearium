@@ -453,7 +453,7 @@ Ejemplo: `0007-comprar-filtros-de-cafe-061126.md`.
 - `titulo`: slug del título (sin acentos, minúsculas, guiones).
 - `DDMMAA`: fecha local de creación.
 
-El frontmatter incluye `note_number: 7` y `aliases: ["0007"]`, así puedes referenciar la nota desde cualquier otra con `[[0007]]` además de `[[0007-comprar-filtros-de-cafe-061126]]`. También puedes usar el número directamente en el bot: `/quiz 7`, `/memorize 7` o `/palacio 7` (este último busca en la lista de palacios, no en el número de nota).
+El frontmatter incluye `note_number: 7` y `aliases: ["0007"]`. Ojo: en Obsidian los wikilinks resuelven por nombre de archivo, no por aliases, así que `[[0007]]` suelto no resuelve; usa `[[0007-comprar-filtros-de-cafe-061126|0007]]`. También puedes usar el número directamente en el bot: `/quiz 7`, `/memorize 7` o `/palacio 7` (este último busca en la lista de palacios, no en el número de nota).
 
 Las notas antiguas conservan su nombre actual; la numeración se aplica a las nuevas.
 
@@ -568,6 +568,16 @@ npm run cli -- normalize [--dry-run]   # renumera notas manuales sin convención
 ```
 
 `--remote` fuerza OpenRouter (falla si no hay `OPENROUTER_API_KEY`).
+
+## Guía de estudio con otro LLM (skill)
+
+Si quieres generar una guía de estudio con cualquier LLM (ChatGPT, Claude, Gemini, etc.) sin pasar por el bot, el proyecto trae un skill listo para usar: `.agents/skills/idearium-study-guide/SKILL.md`. Contiene la plantilla base (prompt copiable), el formato exacto que Idearium espera y la tabla de dimensionado por ideas clave.
+
+- **Con Pi** (este repo): el skill se detecta solo desde `.agents/skills/`. Pide «crea una guía de estudio de X» y Pi lo carga solo, o fuérzalo con `/skill:idearium-study-guide <tema o notas>`. Lee su `SKILL.md` y sigue sus reglas: nombre `Estudios/YYYY-MM-DD-cluster-<tema>.md`, frontmatter con `source: cluster` + `notes_used`, secciones fijas en español (`## Resumen`, `## Ideas clave`, `## Temas principales`, `## Conexiones`, `## Preguntas abiertas`), wikilinks `[[0007]]` a cada fuente, y tamaño según nº de ideas (micro ≈300 palabras, normal ≈600, extensa ≈1000, muy extensa ≈1400 con la guía partida).
+- **Con otro agente/LLM**: abre `SKILL.md` y copia el prompt base de su sección 7. Rellena `[TEMA]` y pega tu material. Devuelve un único bloque Markdown con ese formato; guárdalo en el vault como `Estudios/YYYY-MM-DD-cluster-<tema>.md` y el watcher lo indexa solo.
+- **Con el bot de Telegram**: no hace falta el skill — `/cluster <tema>` ya genera el estudio con el mismo formato.
+
+Reglas clave que el skill impone (y por qué): solo contenido de las notas fuente (lo que falte va a `## Preguntas abiertas`, nunca inventado); `## Ideas clave` con un bullet por idea, porque Idearium cuenta esos bullets para dimensionar quiz, palacio y tarjetas; y el nombre `Estudios/YYYY-MM-DD-cluster-*`, porque el watcher no renumera los estudios generados (cualquier otro nombre se renumera a `NNNN-slug-DDMMAA.md`).
 
 ## Estructura de una nota
 

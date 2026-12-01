@@ -3,6 +3,7 @@ import { mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/pro
 import path from 'node:path';
 import matter from 'gray-matter';
 import { analyzeNote, planStudy } from '../lib/note-analysis.js';
+import { OBSIDIAN_MARKDOWN_RULES_ES } from '../lib/obsidian-markdown-rules.js';
 import { slugify } from '../lib/text.js';
 import { assertInsideVault } from '../lib/vault-path.js';
 import { uniquePath } from '../lib/unique-path.js';
@@ -334,6 +335,7 @@ export class MemorizeService {
             'No repitas ni resumas la nota completa: destila solo lo que hay que recordar.',
             'Cubre únicamente las ideas que aparecen en el mensaje; si no está en el mensaje, no lo incluyas.',
             'No inventes datos que no estén en la nota.',
+            OBSIDIAN_MARKDOWN_RULES_ES,
           ].join('\n'),
         },
         {
@@ -368,6 +370,7 @@ export class MemorizeService {
             'Puedes citar [[Título]] al final de una escena, pero no repitas el contenido de las notas ni copies párrafos.',
             'Integra las ideas en un solo recorrido; no hagas un palacio separado por nota.',
             'No inventes datos que no estén en las notas. Si falta información, dilo en una sola frase.',
+            OBSIDIAN_MARKDOWN_RULES_ES,
           ].join('\n'),
         },
         {

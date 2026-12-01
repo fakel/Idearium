@@ -3,6 +3,7 @@ import { readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import matter from 'gray-matter';
 import { hasKeyIdeas, insertKeyIdeas } from '../lib/note-analysis.js';
+import { OBSIDIAN_MARKDOWN_RULES_ES } from '../lib/obsidian-markdown-rules.js';
 import { assertInsideVault } from '../lib/vault-path.js';
 import type { Indexer } from './indexer.service.js';
 
@@ -100,6 +101,7 @@ export class IdeasBackfillService {
             'Devuelve SOLO JSON válido: {"key_ideas":["...","..."]}',
             'Extrae entre 1 y 20 ideas, una por elemento: cada idea debe ser una frase breve y autocontenida.',
             'No inventes contenido que no esté en la nota. Mantén el idioma de la nota.',
+            OBSIDIAN_MARKDOWN_RULES_ES,
           ].join('\n'),
         },
         { role: 'user', content: body.slice(0, 12_000) },

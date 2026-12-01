@@ -1,3 +1,4 @@
+import { OBSIDIAN_MARKDOWN_RULES_ES } from '../lib/obsidian-markdown-rules.js';
 import type { ChatMessage } from './llm.service.js';
 import type { Embedder } from './embedding.service.js';
 import type { SearchHit, VectorStore } from './vector.service.js';
@@ -70,7 +71,8 @@ export class RagService {
             'Cita las notas que uses con wikilinks de Obsidian: [[Título de la nota]].',
             'No enumeres notas que no uses; cita solo las fuentes que sustentan la respuesta.',
             'Si el contexto no alcanza para responder, dilo explícitamente y sugiere qué nota falta.',
-          ].join(' '),
+            OBSIDIAN_MARKDOWN_RULES_ES,
+          ].join('\n'),
         },
         {
           role: 'user',

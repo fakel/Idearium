@@ -1,4 +1,5 @@
 import { analyzeNote, planStudy } from '../lib/note-analysis.js';
+import { OBSIDIAN_MARKDOWN_RULES_ES } from '../lib/obsidian-markdown-rules.js';
 import type { NoteContext, NoteSelectorService } from './note-selector.service.js';
 
 export interface QuizQuestion {
@@ -230,6 +231,7 @@ export class QuizService {
             'Si hay varias notas, incluye al menos una pregunta que relacione ideas de notas distintas.',
             'El campo source debe ser EXACTAMENTE uno de los títulos listados (sin [[ ]] ni ruta).',
             'No incluyas la respuesta dentro de la pregunta ni inventes contenido ausente.',
+            OBSIDIAN_MARKDOWN_RULES_ES,
           ].join('\n'),
         },
         {

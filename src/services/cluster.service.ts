@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import matter from 'gray-matter';
+import { OBSIDIAN_CALLOUTS_ES, OBSIDIAN_MARKDOWN_RULES_ES } from '../lib/obsidian-markdown-rules.js';
 import { slugify } from '../lib/text.js';
 import { uniquePath } from '../lib/unique-path.js';
 import type { Embedder } from './embedding.service.js';
@@ -59,6 +60,8 @@ export class ClusterService {
             '## Preguntas abiertas',
             'Cita las notas originales con wikilinks [[Título]].',
             'No inventes información que no esté en las notas.',
+            OBSIDIAN_MARKDOWN_RULES_ES,
+            OBSIDIAN_CALLOUTS_ES,
           ].join('\n'),
         },
         {

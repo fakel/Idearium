@@ -206,6 +206,7 @@ export function buildDigestMessages(transcript: string): ChatMessage[] {
         '  "language": "código ISO del idioma de la captura, por ejemplo es"',
         '}',
         'No inventes información que no esté en la captura. Mantén el idioma original del contenido.',
+        'Las etiquetas (tags) deben contener al menos un carácter no numérico; #1984 es inválido, #1984book es válido.',
       ].join('\n'),
     },
     {

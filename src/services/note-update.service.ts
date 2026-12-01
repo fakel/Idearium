@@ -4,6 +4,7 @@ import path from 'node:path';
 import matter from 'gray-matter';
 import { assertInsideVault } from '../lib/vault-path.js';
 import type { Indexer } from './indexer.service.js';
+import { OBSIDIAN_MARKDOWN_RULES_ES } from '../lib/obsidian-markdown-rules.js';
 import type { NoteSelectorService } from './note-selector.service.js';
 
 export interface NoteUpdateLlm {
@@ -89,6 +90,7 @@ export class NoteUpdateService {
             'Devuelve SOLO el cuerpo Markdown actualizado: sin frontmatter, sin bloques de código, sin explicaciones.',
             'Aplica únicamente el cambio pedido; conserva la estructura, el idioma y el resto del contenido.',
             'No inventes datos que no estén en la nota ni en la petición.',
+            OBSIDIAN_MARKDOWN_RULES_ES,
           ].join('\n'),
         },
         {

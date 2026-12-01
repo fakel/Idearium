@@ -1,4 +1,5 @@
 import { analyzeNote } from '../lib/note-analysis.js';
+import { OBSIDIAN_MARKDOWN_RULES_ES } from '../lib/obsidian-markdown-rules.js';
 import { truncate } from '../lib/text.js';
 import type { NoteContext } from './note-selector.service.js';
 
@@ -130,6 +131,7 @@ export class FlashcardGeneratorService {
               'La pregunta debe poder responderse con la nota y NO debe contener la respuesta.',
               'No inventes datos que no estén en el contexto. Mantén el idioma de la nota.',
               'Las respuestas deben ser breves pero completas; las preguntas, claras y sin numeración.',
+              OBSIDIAN_MARKDOWN_RULES_ES,
             ].join('\n'),
           },
           {

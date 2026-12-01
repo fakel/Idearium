@@ -454,7 +454,7 @@ Example: `0007-comprar-filtros-de-cafe-061126.md`.
 - `titulo`: title slug (no accents, lowercase, hyphens).
 - `DDMMAA`: local creation date.
 
-The frontmatter includes `note_number: 7` and `aliases: ["0007"]`, so you can reference the note from any other note with `[[0007]]` in addition to `[[0007-comprar-filtros-de-cafe-061126]]`. You can also use the number directly in the bot: `/quiz 7`, `/memorize 7`, or `/palacio 7` (the latter looks in the palace list, not the note number).
+The frontmatter includes `note_number: 7` and `aliases: ["0007"]`. Note: in Obsidian, wikilinks resolve by file name, not by aliases, so a bare `[[0007]]` does not resolve; use `[[0007-comprar-filtros-de-cafe-061126|0007]]`. You can also use the number directly in the bot: `/quiz 7`, `/memorize 7`, or `/palacio 7` (the latter looks in the palace list, not the note number).
 
 Old notes keep their current name; numbering applies to new ones.
 
@@ -569,6 +569,16 @@ npm run cli -- normalize [--dry-run]   # number manual notes lacking the convent
 ```
 
 `--remote` forces OpenRouter (it fails if there is no `OPENROUTER_API_KEY`).
+
+## Study guide with another LLM (skill)
+
+To generate a study guide with any LLM (ChatGPT, Claude, Gemini, etc.) without going through the bot, the repo ships a ready-to-use skill: `.agents/skills/idearium-study-guide/SKILL.md`. It holds the base prompt template (copy-paste), the exact format Idearium expects, and the idea-count sizing table.
+
+- **With Pi** (this repo): the skill is discovered from `.agents/skills/`. Ask "create a study guide for X" and Pi loads it automatically, or force it with `/skill:idearium-study-guide <topic or notes>`. It follows its rules: file name `Estudios/YYYY-MM-DD-cluster-<topic>.md`, frontmatter with `source: cluster` + `notes_used`, fixed Spanish section headings (`## Resumen`, `## Ideas clave`, `## Temas principales`, `## Conexiones`, `## Preguntas abiertas`), `[[0007]]` wikilinks to every source, and size by key-idea count (micro ≈300 words, normal ≈600, extensa ≈1000, muy extensa ≈1400 with the guide split).
+- **With another agent/LLM**: open `SKILL.md` and copy the base prompt from its section 7. Fill in `[TEMA]` and paste your material. It returns a single Markdown block in that format; save it in the vault as `Estudios/YYYY-MM-DD-cluster-<topic>.md` and the watcher indexes it automatically.
+- **With the Telegram bot**: no skill needed — `/cluster <topic>` already generates the study in the same format.
+
+Key rules the skill enforces (and why): source-only content (anything missing goes to `## Preguntas abiertas`, never invented); `## Ideas clave` with one bullet per idea, because Idearium counts those bullets to size the quiz, palace and flashcards; and the `Estudios/YYYY-MM-DD-cluster-*` name, because the watcher does not renumber generated studies (any other name gets renamed to `NNNN-slug-DDMMAA.md`).
 
 ## Note structure
 
