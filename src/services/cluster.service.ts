@@ -58,7 +58,7 @@ export class ClusterService {
             '## Temas principales',
             '## Conexiones',
             '## Preguntas abiertas',
-            'Cita las notas originales con wikilinks [[Título]].',
+            'Cita las notas originales con wikilinks usando el NOMBRE EXACTO DEL ARCHIVO (sin extensión), por ejemplo [[0007 Documentos y extraccion de texto|0007]].',
             'No inventes información que no esté en las notas.',
             OBSIDIAN_MARKDOWN_RULES_ES,
             OBSIDIAN_CALLOUTS_ES,

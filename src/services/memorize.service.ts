@@ -367,7 +367,7 @@ export class MemorizeService {
             'Crea UN único recorrido mínimo para recordar varias notas relacionadas.',
             'Devuelve SOLO la historia, en español, sin títulos, secciones ni listas de imágenes.',
             `Formato: ${Math.max(5, studyPlan.scenes)} escenas numeradas para ${studyPlan.totalIdeas} ideas en total. Cada escena debe tener un lugar concreto, la idea esencial y una imagen absurda que la fije; máximo 2 frases por escena.`,
-            'Puedes citar [[Título]] al final de una escena, pero no repitas el contenido de las notas ni copies párrafos.',
+            'Puedes citar una nota al final de una escena usando el NOMBRE EXACTO DEL ARCHIVO (sin extensión) que aparece en “Notas fuente”, por ejemplo [[0007 Documentos y extraccion de texto|0007]]; nunca inventes títulos.',
             'Integra las ideas en un solo recorrido; no hagas un palacio separado por nota.',
             'No inventes datos que no estén en las notas. Si falta información, dilo en una sola frase.',
             OBSIDIAN_MARKDOWN_RULES_ES,
