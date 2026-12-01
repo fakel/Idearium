@@ -80,12 +80,14 @@ Sin este filtro, una pregunta específica puede citar 6 notas que solo comparten
 El prompt recibe:
 
 ```text
-[1] Título de la nota (ruta)
+[1] <título> (<ruta>)
 texto del chunk...
 
-[2] Otro título (ruta)
-texto...
+[2] <título> (<ruta>)
+texto del chunk...
 ```
+
+Las citas usan el nombre exacto del archivo, ej. [[0007 Documentos y extraccion de texto|0007]].
 
 Ventajas:
 

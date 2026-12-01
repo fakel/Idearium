@@ -198,7 +198,7 @@ Reglas:
    cada ~10 ideas).
 2. Solo contenido del material. Lo que falte va a "Preguntas abiertas".
    Nada de copiar párrafos enteros.
-3. Cita cada afirmación con un wikilink por nombre de archivo: [[0007|0007]] si la fuente es una nota numerada (nunca [[0007]] suelto: los wikilinks resuelven por nombre de archivo, no por alias), o [[Título exacto]] si no lo es.
+3. Cita cada afirmación con un wikilink por nombre de archivo: [[0007-<nombre-completo-del-archivo>|0007]] (nombre exacto del archivo sin extensión) si la fuente es una nota numerada (nunca [[0007]] suelto: los wikilinks resuelven por nombre de archivo, no por alias), o [[Título exacto]] si no lo es.
 4. Salida: UN solo bloque Markdown, sin cercas de código, sin frontmatter
    en el cuerpo, con esta estructura exacta:
 

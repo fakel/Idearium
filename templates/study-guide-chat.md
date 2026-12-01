@@ -6,7 +6,7 @@
 > **Companion skill:** `.agents/skills/idearium-study-guide/SKILL.md`
 > (the full rules, optional quiz/palace/flashcard blocks, worked example).
 > **Versioned:** yes — edit this file, not a pasted copy, so the chat
-> template and the skill stay in sync. Last sync: 2026-11-27.
+> template and the skill stay in sync. Last sync: 2026-11-30.
 
 Why a separate template: DeepSeek has no persistent instructions (the
 whole format must fit in one paste, and it tends to add code fences and
@@ -79,8 +79,8 @@ notes_used:
 
 REGLAS DURAS:
 1. Cada afirmación lleva una cita a su fuente por nombre de archivo:
-   [[0007|0007]] si la fuente es una nota numerada de Idearium, o
-   [[Título exacto de la fuente]] si no. NUNCA [[0007]] suelto: los
+   [[0007 Documentos y extraccion de texto|0007]] si la fuente es una nota numerada de Idearium, o
+   [[Título exacto de la fuente]] si no. Si la fuente es una nota numerada de Idearium, el nombre exacto del archivo está en tu lista de fuentes; cópialo literal. NUNCA [[0007]] suelto: los
    wikilinks de Obsidian resuelven por nombre de archivo, no por la
    propiedad aliases. En tablas Markdown escapa la barra: [[Nota\|Alias]].
    Si tu plataforma cita con otro estilo (notas al pie, [1], etc.),
@@ -118,7 +118,7 @@ Formato de salida de Idearium, obligatorio en cada respuesta:
   source: cluster, tags, topic, notes_used) y exactamente:
   # Título, ## Resumen, ## Ideas clave (un bullet por idea),
   ## Temas principales, ## Conexiones, ## Preguntas abiertas.
-- Cita cada afirmación como [[Título exacto de la fuente]].
+- Cita cada afirmación con el nombre exacto del archivo sin extensión, ej. [[0007 Documentos y extraccion de texto|0007]]; nunca [[0007]] a pelo ni un título inventado.
 - Solo contenido de las fuentes. Lo ausente va a Preguntas abiertas.
 - Antes del archivo, una línea: "Ideas: N · Nivel: micro|normal|extensa|muyExtensa"
   (1–3 ideas ≈300 palabras, 4–7 ≈600, 8–14 ≈1000, 15+ parte 1 ≈1400).
