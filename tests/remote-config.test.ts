@@ -17,7 +17,7 @@ describe('env remoto (solo OpenRouter)', () => {
     expect(env.remoteProviders[0]).toMatchObject({
       name: 'openrouter',
       model: 'openai/gpt-4o-mini',
-      reasoningEffort: 'none',
+      reasoningEffort: 'low',
     });
   });
 

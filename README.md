@@ -203,13 +203,13 @@ Si no quieres ejecutar Whisper localmente, apunta `WHISPER_API_URL` a un proveed
 
 OpenRouter cubre las tres piezas: chat, embeddings y transcripción. Una sola `OPENROUTER_API_KEY` basta para no instalar Ollama ni Whisper.
 
-Por defecto `OPENROUTER_REASONING_EFFORT=none`: las tareas del bot (digest, clasificación, RAG, quiz, palacio) son extracción/síntesis sobre contexto ya dado y no necesitan cadena de pensamiento. `none` evita latencia y tokens de salida extra en los modelos que razonan por defecto. Súbelo a `low` solo si `/cluster` o la corrección del quiz empeora.
+Por defecto `OPENROUTER_REASONING_EFFORT=low`: el modelo recomendado `meta/muse-ember-1.1` exige un effort siempre (`none` devuelve HTTP 400, su razonamiento es obligatorio), y `low` es el mínimo válido — las tareas del bot (digest, clasificación, RAG, quiz, palacio) son extracción/síntesis sobre contexto ya dado, así que no hace falta más. Súbelo solo si `/cluster` o la corrección del quiz empeora.
 
 ```dotenv
 LLM_PREFERENCE=remote_only
 OPENROUTER_API_KEY=sk-or-...
 OPENROUTER_MODEL=meta/muse-ember-1.1
-OPENROUTER_REASONING_EFFORT=none
+OPENROUTER_REASONING_EFFORT=low
 
 EMBEDDING_PROVIDER=openrouter
 OPENROUTER_EMBED_MODEL=baai/bge-m3
@@ -661,7 +661,7 @@ audio_file: /…/data/audio/2026-11-05/….ogg
 | `OPENROUTER_MODEL` | vacío → `openai/gpt-4o-mini` | Modelo de chat de OpenRouter |
 | `OPENROUTER_VISION_MODEL` | `google/gemma-4-31b-it` | Modelo multimodal para OCR de fotos |
 | `OPENROUTER_VISION_FALLBACK_MODEL` | `qwen/qwen3-vl-30b-a3b-instruct` | Alternativa automática o bajo demanda para OCR |
-| `OPENROUTER_REASONING_EFFORT` | `none` | `none`, `minimal`, `low`, `medium`, `high`; `none` evita tokens de razonamiento |
+| `OPENROUTER_REASONING_EFFORT` | `low` | `none`, `minimal`, `low`, `medium`, `high`; `low` es el mínimo válido para modelos con razonamiento obligatorio (p. ej. `meta/muse-ember-1.1`, que con `none` devuelve 400) |
 | `LLM_REMOTE_MODEL` | vacío | Alias histórico para el modelo de OpenRouter |
 | `RAG_TOP_K` | `8` | Candidatos recuperados; se filtran por distancia antes de responder |
 | `MEMORY_MAX_NOTES` | `5` | Máximo de candidatas del quiz multi-nota y de la lista de `/memorize` |

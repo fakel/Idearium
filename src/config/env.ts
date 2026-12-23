@@ -106,7 +106,8 @@ const envSchema = z.object({
   /** Alternativa que se prueba si el modelo principal falla o el usuario la pide. */
   OPENROUTER_VISION_FALLBACK_MODEL: z.string().trim().default('qwen/qwen3-vl-30b-a3b-instruct'),
   /** none = sin tokens de razonamiento; subir solo para tareas que lo necesiten. */
-  OPENROUTER_REASONING_EFFORT: z.enum(reasoningEfforts).default('none'),
+  // 'low' por defecto: el modelo recomendado (meta/muse-ember-1.1) exige effort (con 'none' responde 400).
+  OPENROUTER_REASONING_EFFORT: z.enum(reasoningEfforts).default('low'),
   /** Alias histórico: si está definido, se usa como modelo de OpenRouter. */
   LLM_REMOTE_MODEL: z.string().trim().default(''),
 

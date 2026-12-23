@@ -6,6 +6,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Cambiado
+
+- `meta/muse-ember-1.1` es el modelo de chat recomendado por defecto. Exige siempre un reasoning effort (`none` devuelve HTTP 400: su razonamiento es obligatorio), así que el default de `OPENROUTER_REASONING_EFFORT` pasa de `none` a `low`.
+
 ### Dependencias
 
 - Actualización JS: majors `unpdf` 3.1.0 y `@lancedb/lancedb` 0.42.1 (verificados con smoke real: extracción de PDF y upsert/search/delete sobre el índice existente), más patch/minor del resto (typescript 7.1.2, grammy 1.48.0, vitest 5.1.2/vite 8.4.5 — cierra la vulnerabilidad crítica de vite). `npm audit` y `pip-audit` (stt/) en 0. Checklist pre-release permanente: `scripts/release-check.sh`.

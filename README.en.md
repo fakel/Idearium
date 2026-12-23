@@ -203,13 +203,13 @@ If you don't want to run Whisper locally, point `WHISPER_API_URL` to an external
 
 OpenRouter covers all three pieces: chat, embeddings, and transcription. A single `OPENROUTER_API_KEY` is enough to avoid installing Ollama or Whisper.
 
-By default `OPENROUTER_REASONING_EFFORT=none`: the bot's tasks (digest, classification, RAG, quiz, palace) are extraction/synthesis over context already given and do not need a chain of thought. `none` avoids latency and extra output tokens on models that reason by default. Raise it to `low` only if `/cluster` or quiz correction gets worse.
+By default `OPENROUTER_REASONING_EFFORT=low`: the recommended model `meta/muse-ember-1.1` always requires an effort (`none` returns HTTP 400; its reasoning is mandatory), and `low` is the valid minimum — the bot's tasks (digest, classification, RAG, quiz, palace) are extraction/synthesis over context already given, so no more is needed. Raise it only if `/cluster` or quiz correction gets worse.
 
 ```dotenv
 LLM_PREFERENCE=remote_only
 OPENROUTER_API_KEY=sk-or-...
 OPENROUTER_MODEL=meta/muse-ember-1.1
-OPENROUTER_REASONING_EFFORT=none
+OPENROUTER_REASONING_EFFORT=low
 
 EMBEDDING_PROVIDER=openrouter
 OPENROUTER_EMBED_MODEL=baai/bge-m3
@@ -664,7 +664,7 @@ audio_file: /…/data/audio/2026-11-05/….ogg
 | `OPENROUTER_MODEL` | empty → `openai/gpt-4o-mini` | OpenRouter chat model |
 | `OPENROUTER_VISION_MODEL` | `google/gemma-4-31b-it` | Multimodal model for photo OCR |
 | `OPENROUTER_VISION_FALLBACK_MODEL` | `qwen/qwen3-vl-30b-a3b-instruct` | Automatic or on-demand fallback for OCR |
-| `OPENROUTER_REASONING_EFFORT` | `none` | `none`, `minimal`, `low`, `medium`, `high`; `none` avoids reasoning tokens |
+| `OPENROUTER_REASONING_EFFORT` | `low` | `none`, `minimal`, `low`, `medium`, `high`; `low` is the valid minimum for models with mandatory reasoning (e.g. `meta/muse-ember-1.1`, which returns 400 with `none`) |
 | `LLM_REMOTE_MODEL` | empty | Historical alias for the OpenRouter model |
 | `RAG_TOP_K` | `8` | Retrieved candidates; filtered by distance before answering |
 | `MEMORY_MAX_NOTES` | `5` | Maximum candidates for the multi-note quiz and the `/memorize` list |
