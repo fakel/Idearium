@@ -33,14 +33,14 @@
   },
   "homepage": "https://github.com/fakel/Idearium#readme",
   "dependencies": {
-    "@lancedb/lancedb": "^0.41.0",
+    "@lancedb/lancedb": "^0.42.1",
     "chokidar": "^6.0.0",
     "dotenv": "^18.0.9",
     "grammy": "^1.46.0",
     "gray-matter": "^4.0.3",
     "mammoth": "^1.13.0",
     "pino": "^10.4.0",
-    "unpdf": "^2.1.0",
+    "unpdf": "^3.1.0",
     "word-extractor": "^1.0.4",
     "zod": "^4.6.7"
   },
