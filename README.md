@@ -203,12 +203,12 @@ Si no quieres ejecutar Whisper localmente, apunta `WHISPER_API_URL` a un proveed
 
 OpenRouter cubre las tres piezas: chat, embeddings y transcripción. Una sola `OPENROUTER_API_KEY` basta para no instalar Ollama ni Whisper.
 
-Por defecto `OPENROUTER_REASONING_EFFORT=none`: las tareas del bot (digest, clasificación, RAG, quiz, palacio) son extracción/síntesis sobre contexto ya dado y no necesitan cadena de pensamiento. `deepseek/deepseek-v4.1-flash` razona por defecto, así que `none` evita latencia y tokens de salida extra. Súbelo a `low` solo si `/cluster` o la corrección del quiz empeora.
+Por defecto `OPENROUTER_REASONING_EFFORT=none`: las tareas del bot (digest, clasificación, RAG, quiz, palacio) son extracción/síntesis sobre contexto ya dado y no necesitan cadena de pensamiento. `none` evita latencia y tokens de salida extra en los modelos que razonan por defecto. Súbelo a `low` solo si `/cluster` o la corrección del quiz empeora.
 
 ```dotenv
 LLM_PREFERENCE=remote_only
 OPENROUTER_API_KEY=sk-or-...
-OPENROUTER_MODEL=deepseek/deepseek-v4.1-flash
+OPENROUTER_MODEL=meta/muse-ember-1.1
 OPENROUTER_REASONING_EFFORT=none
 
 EMBEDDING_PROVIDER=openrouter
@@ -225,7 +225,7 @@ WHISPER_TIMEOUT_MS=180000
 
 | Tarea | Gratis (`:free`) | Pago recomendado | Por qué |
 | --- | --- | --- | --- |
-| Captura → JSON (título, resumen, tags) | `google/gemma-4-31b-it:free` | `openai/gpt-4o-mini` · `deepseek/deepseek-v4-flash` (vía OpenRouter) | JSON fiable y barato; el segundo tiene 1M de contexto |
+| Captura → JSON (título, resumen, tags) | `google/gemma-4-31b-it:free` | `meta/muse-ember-1.1` · `openai/gpt-4o-mini` · `deepseek/deepseek-v4-flash` | JSON fiable y barato; el primero es el default recomendado (1M de contexto, $0.07/$0.35) |
 | `/query` y RAG | `nvidia/nemotron-3.5-super-vl:free` | `google/gemini-3.1-flash-lite` | Contexto largo (1M) a bajo coste |
 | `/cluster`, `/memorize`, `/quiz` | `dots-studio/dots-3-note-preview:free` | `anthropic/claude-sonnet-4.6` · `openai/gpt-5.4-mini` | Mejor redacción y razonamiento |
 | Embeddings | `nvidia/nemotron-3.5-embed-8b:free` | `baai/bge-m3` | bge-m3 es 1024 dims, multilingüe y el mismo que en local |
@@ -235,6 +235,7 @@ Precios de referencia (por 1M de tokens, salvo audio):
 
 | Modelo | Entrada | Salida |
 | --- | --- | --- |
+| `meta/muse-ember-1.1` | $0.07 | $0.35 |
 | `deepseek/deepseek-v4-flash` | $0.09 | $0.18 |
 | `openai/gpt-4o-mini` | $0.15 | $0.60 |
 | `google/gemini-3.1-flash-lite` | $0.25 | $1.50 |

@@ -31,7 +31,7 @@ TELEGRAM_BOT_TOKEN=...
 TELEGRAM_ALLOWED_USER_IDS=123456789
 
 OPENROUTER_API_KEY=sk-or-v1-...
-OPENROUTER_MODEL=openai/gpt-4o-mini
+OPENROUTER_MODEL=meta/muse-ember-1.1
 OPENROUTER_VISION_MODEL=google/gemma-4-31b-it
 OPENROUTER_VISION_FALLBACK_MODEL=qwen/qwen3-vl-30b-a3b-instruct
 OPENROUTER_EMBED_MODEL=baai/bge-m3
@@ -140,7 +140,7 @@ docker compose up -d --build # reconstruye tras cambiar código
 
 | Tarea | Modelo por defecto | Alternativas |
 | --- | --- | --- |
-| Chat | `openai/gpt-4o-mini` | `google/gemma-4-31b-it:free`, `deepseek/deepseek-v4-flash` |
+| Chat | `meta/muse-ember-1.1` | `openai/gpt-4o-mini`, `deepseek/deepseek-v4-flash`, `google/gemma-4-31b-it:free` |
 | Embeddings | `baai/bge-m3` (1024) | `openai/text-embedding-3-small` (1536; cambia `EMBEDDING_DIM` y reindexa) |
 | STT | `openai/whisper-large-v3-turbo` | `openai/whisper-1`, `elevenlabs/scribe-v2` |
 
