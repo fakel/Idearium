@@ -6,13 +6,20 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-23
+
 ### Añadido
 
+- Comando `/update`: reescribe una nota existente con el LLM y pide confirmación antes de guardar.
+- Quizzes, palacios de memoria y tarjetas se dimensionan según el número de ideas de la nota.
+- Nuevas plantillas para chats externos: `templates/note-format-chat.md` y `templates/study-guide-source-notebooklm.md`.
 - Nuevo `npm run cli -- normalize [--dry-run]` para renumerar las notas que ya existían; `/reindex` también renumera antes de indexar.
 - El watcher asigna numeración automática a las notas nuevas creadas a mano en Obsidian: renombra a `NNNN-slug-DDMMAA.md`, añade `note_number` y `aliases` al frontmatter y conserva el contenido. No toca `Palacios/` ni los estudios generados; una nota manual dentro de `Estudios/` sí se renumera.
 
 ### Corregido
 
+- El LLM cita las notas fuente por su nombre de archivo exacto, no por el alias placeholder.
+- Cada parte del palacio de memoria se limita a su propio grupo de ideas en `/memorize`.
 - El watcher ahora vigila la carpeta del vault en lugar de un glob: Chokidar 6 ya no resuelve `**/*.md`, por lo que las notas manuales nuevas no se detectaban.
 
 - El instalador configura `NODE_OPTIONS=--no-network-family-autoselection` en systemd: Node 24 podía quedarse sin arrancar el bot tras un reinicio porque la selección automática de IPv4/IPv6 no lograba conectar con Telegram.
