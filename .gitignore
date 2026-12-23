@@ -12,3 +12,5 @@ stt/.venv/
 stt/__pycache__/
 .run/
 logs/
+PLAN.md
+guia-pi-extensiones.html

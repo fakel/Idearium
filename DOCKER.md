@@ -20,7 +20,7 @@ No hace falta GPU, Ollama, Python ni `uv`.
 ## 1. Configurar
 
 ```bash
-cd /home/magneto/idearium
+cd ~/idearium
 cp .env.docker.example .env
 ```
 
@@ -73,8 +73,8 @@ El contenedor escribe en:
 Por defecto se montan `./vault` y `./data`. Para usar tu vault real, crea un `.env` con:
 
 ```dotenv
-IDEARIUM_VAULT_DIR=/home/magneto/Documents/IdeariumVault
-IDEARIUM_DATA_DIR=/home/magneto/idearium/data
+IDEARIUM_VAULT_DIR=/ruta/a/tu/IdeariumVault
+IDEARIUM_DATA_DIR=/ruta/a/idearium/data
 ```
 
 También puedes exportarlas en la terminal antes de `docker compose up`.
@@ -96,8 +96,8 @@ docker run -d \
   -e FLASHCARD_FILE=/data/flashcards.json \
   -e SEED_ON_EMPTY=true \
   -e SEED_DIR=/app/seed/aprendizaje/idearium \
-  -v /home/magneto/Documents/IdeariumVault:/vault \
-  -v /home/magneto/idearium/data:/data \
+  -v /ruta/a/tu/IdeariumVault:/vault \
+  -v /ruta/a/idearium/data:/data \
   --restart unless-stopped \
   idearium:openrouter
 ```
@@ -105,7 +105,7 @@ docker run -d \
 Los directorios del host deben pertenecer al UID `1000` (el usuario `node` de la imagen):
 
 ```bash
-sudo chown -R 1000:1000 /home/magneto/Documents/IdeariumVault /home/magneto/idearium/data
+sudo chown -R 1000:1000 /ruta/a/tu/IdeariumVault /ruta/a/idearium/data
 ```
 
 ## 4. Verificar
